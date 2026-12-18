@@ -15,10 +15,25 @@ Keywords: Spontaneous intracranial hypotension, Subdural hematoma, CT diagnosis,
 
 Our model is developed based on the publicly available MedicalNet framework (https://github.com/Tencent/MedicalNet), with several task-specific modifications, including architectural redesign and task-oriented optimization, to better capture CT imaging features of SIH-induced SDH.
 
-1. Extract the compressed files:
-   - `feature_case/layer4_feature.rar`
-   - `feature_case/layer4_output.rar`
+## Two feature examples
 
-2. Run the inference script:
-   ```bash
-   python infer_from_saved_feature.py
+Each example contains a saved layer 4 feature tensor and the corresponding SIHNet predictions. The tensors have shape `(1, 512, 4, 64, 64)` and dtype `float32`. Neither example includes a raw CT scan.
+
+| Example | Feature download | Reference outputs | Predicted class |
+| --- | --- | --- | --- |
+| 1 | [layer4_feature.rar](feature_case/layer4_feature.rar) | [feature_case](feature_case/) | 0 (traumatic CSDH) |
+| 2 | [feature_case_2.zip](feature_case_2.zip) | Included in the ZIP | 1 (SIH-induced SDH) |
+
+For example 1, extract the RAR into `feature_case/`. The older [layer4_output.rar](feature_case/layer4_output.rar) contains the same feature tensor. The files in `feature_case_reproduced/` are repeat predictions for example 1.
+
+For example 2, extract the ZIP at the repository root. It creates `feature_case_2/` with `layer4_feature.npy`, `logits.npy`, `probabilities.npy`, and `prediction.txt`. The probability columns are ordered as traumatic CSDH (0) and SIH-induced SDH (1).
+
+### Reproduce a prediction
+
+The examples start at the classification head. To run [the inference script](infer_from_saved_feature.py), set `feature_path` to the extracted `layer4_feature.npy` for the selected example and choose a separate `output_dir` for each run. Set `weight_path` and `sets.pretrain_path` to your local model directory and pretraining checkpoint. The trained SIHNet checkpoint (`best_model_medicalnet_10.pth`) is available on request from the corresponding author.
+
+```bash
+python infer_from_saved_feature.py
+```
+
+Compare the reproduced logits, probabilities, and class with the reference files for the same example.
